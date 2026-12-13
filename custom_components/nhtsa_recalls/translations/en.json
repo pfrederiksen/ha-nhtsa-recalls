@@ -1,0 +1,53 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Add a vehicle",
+        "description": "Enter the make, model and model year exactly as NHTSA lists them (for example Ford, F-150, 2022). Add one entry per vehicle.",
+        "data": {
+          "make": "Make",
+          "model": "Model",
+          "model_year": "Model year"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Could not reach the NHTSA recalls service. Try again in a moment.",
+      "invalid_vehicle": "Enter both a make and a model."
+    },
+    "abort": {
+      "already_configured": "This vehicle is already set up."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Polling",
+        "description": "How often to check NHTSA for new recall campaigns.",
+        "data": {
+          "scan_interval_hours": "Check every (hours)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "recall_count": {
+        "name": "Recall campaigns"
+      },
+      "latest_recall_date": {
+        "name": "Latest recall reported"
+      }
+    },
+    "event": {
+      "new_recall": {
+        "name": "New recall"
+      }
+    }
+  },
+  "exceptions": {
+    "update_failed": {
+      "message": "Could not fetch recalls from NHTSA: {error}"
+    }
+  }
+}

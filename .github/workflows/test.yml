@@ -1,0 +1,24 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version-file: .python-version
+      - name: Install
+        run: pip install -r requirements_ha_latest.txt -r requirements_test.txt
+      - name: Lint
+        run: ruff check .
+      - name: Test
+        run: python -m pytest --cov --cov-fail-under=90

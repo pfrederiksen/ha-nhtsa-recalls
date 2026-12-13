@@ -1,0 +1,14 @@
+{
+  "domain": "nhtsa_recalls",
+  "name": "NHTSA Vehicle Recalls",
+  "codeowners": [
+    "@pfrederiksen"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/pfrederiksen/ha-nhtsa-recalls",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/pfrederiksen/ha-nhtsa-recalls/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

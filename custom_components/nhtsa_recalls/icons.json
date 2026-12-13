@@ -1,0 +1,11 @@
+{
+  "entity": {
+    "sensor": {
+      "recall_count": { "default": "mdi:car-wrench" },
+      "latest_recall_date": { "default": "mdi:calendar-alert" }
+    },
+    "event": {
+      "new_recall": { "default": "mdi:alert-decagram" }
+    }
+  }
+}
