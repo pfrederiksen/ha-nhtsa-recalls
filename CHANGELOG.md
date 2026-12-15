@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- Add local brand icons for HACS validation.
+- Update CI actions and test dependencies.
+
 ## 0.1.0
 
 First release.
