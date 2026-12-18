@@ -38,4 +38,4 @@ Every vehicle and campaign in the tests is invented (`99V…` campaign numbers, 
 ## Releasing
 
 1. Update `CHANGELOG.md` and the version in `custom_components/nhtsa_recalls/manifest.json`.
-2. Tag `vX.Y.Z` and publish a GitHub release; HACS reads releases.
+2. Tag `vX.Y.Z` and publish a GitHub release; the Marketplace and HACS read releases.

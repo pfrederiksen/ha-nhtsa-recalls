@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.2
+
+- Add manifest categories and connectivity.
+- Document installation through the Home Assistant Marketplace.
+
 ## 0.1.1
 
 - Add local brand icons for HACS validation.

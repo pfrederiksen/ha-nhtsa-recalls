@@ -6,6 +6,7 @@
 
 [![Tests](https://github.com/pfrederiksen/ha-nhtsa-recalls/actions/workflows/test.yml/badge.svg)](https://github.com/pfrederiksen/ha-nhtsa-recalls/actions/workflows/test.yml)
 [![HACS](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://hacs.xyz)
+[![Open your Home Assistant instance and open a repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=pfrederiksen&repository=ha-nhtsa-recalls&category=integration)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 Watch US vehicle safety recalls from Home Assistant. Add a vehicle by make, model and model year and the integration checks the free [NHTSA](https://www.nhtsa.gov/recalls) recalls service for you, gives you a recall count you can chart, and announces every **new** recall campaign so an automation can notify you.
@@ -21,9 +22,11 @@ Watch US vehicle safety recalls from Home Assistant. Add a vehicle by make, mode
 
 ## Install
 
-### HACS (recommended)
+Home Assistant 2026.11 and newer includes the **Marketplace** (**Settings → Marketplace**), which replaced HACS and reads the same catalog. On older versions, use HACS.
 
-1. In HACS, open the menu and choose **Custom repositories**.
+### Marketplace or HACS (recommended)
+
+1. Use the **Open in Marketplace** badge above, or open **Settings → Marketplace** (or HACS), open the menu and choose **Custom repositories**.
 2. Add `https://github.com/pfrederiksen/ha-nhtsa-recalls` with category **Integration**.
 3. Install **NHTSA Vehicle Recalls** and restart Home Assistant.
 
@@ -73,7 +76,7 @@ More recipes, including a persistent notification, a dashboard card and long-ter
 
 | Guide | Contents |
 | --- | --- |
-| [Installation](docs/installation.md) | HACS and manual install, upgrading, removing |
+| [Installation](docs/installation.md) | Marketplace, HACS and manual install, upgrading, removing |
 | [Configuration](docs/configuration.md) | Adding vehicles, the polling option, multiple vehicles |
 | [Entities and events](docs/entities.md) | Every entity, attribute and event payload |
 | [Automations and dashboards](docs/automations.md) | Notifications, cards, Grafana and long-term statistics |
