@@ -20,6 +20,9 @@ The tests run on the Home Assistant test package, which needs a recent Python (3
 ```bash
 python3.14 -m venv .venv-test
 .venv-test/bin/pip install -r requirements_ha_latest.txt -r requirements_test.txt
+# Reinstall with the constraints of the installed Home Assistant release so transitive
+# dependencies such as habluetooth stay on the versions that release pins.
+.venv-test/bin/pip install -c "$(.venv-test/bin/python -c 'import pathlib, homeassistant; print(pathlib.Path(homeassistant.__file__).resolve().parent / "package_constraints.txt")')" -r requirements_ha_latest.txt -r requirements_test.txt
 ```
 
 ## Run the checks
