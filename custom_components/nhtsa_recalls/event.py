@@ -30,13 +30,34 @@ class NhtsaNewRecallEvent(NhtsaRecallsEntity, EventEntity):
 
     def __init__(self, coordinator: NhtsaRecallsCoordinator) -> None:
         super().__init__(coordinator, "new_recall")
+        # Campaigns already sent to this entity, so the setup refresh and a
+        # later coordinator update never announce the same campaign twice.
+        self._announced: set[str] = set()
+
+    async def async_added_to_hass(self) -> None:
+        """Announce campaigns found by the refresh that ran during setup.
+
+        Setup refreshes the coordinator before the platforms are loaded, so a
+        campaign first seen then (for example one published while Home
+        Assistant was stopped) never reaches `_handle_coordinator_update`.
+        """
+        await super().async_added_to_hass()
+        self._announce_new_recalls()
+
+    @callback
+    def _announce_new_recalls(self) -> None:
+        data = self.coordinator.data
+        if data is None:
+            return
+        for recall in data.new_recalls:
+            if recall.campaign_number in self._announced:
+                continue
+            self._announced.add(recall.campaign_number)
+            self._trigger_event(
+                EVENT_TYPE_NEW_RECALL, self.coordinator.event_payload(recall)
+            )
 
     @callback
     def _handle_coordinator_update(self) -> None:
-        data = self.coordinator.data
-        if data is not None:
-            for recall in data.new_recalls:
-                self._trigger_event(
-                    EVENT_TYPE_NEW_RECALL, self.coordinator.event_payload(recall)
-                )
+        self._announce_new_recalls()
         super()._handle_coordinator_update()

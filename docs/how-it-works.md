@@ -32,14 +32,16 @@ Each vehicle keeps a small file in `.storage/nhtsa_recalls.<entry id>` with the 
 
 1. **First poll for a vehicle** (a fresh install, or a lost file): every published campaign is stored and nothing is announced.
 2. **Later polls:** campaigns not in the stored list are announced once and then added to it. The file is written before the event fires.
-3. **Restart:** the list is loaded again, so nothing is repeated.
+3. **Restart:** the list is loaded again, so nothing is repeated. A campaign published while Home Assistant was stopped is found by the refresh during setup and announced once setup has finished.
 4. **Delete the vehicle:** the file is removed.
 
 Campaigns are never removed from the list, so a campaign that NHTSA withdraws and re-adds does not raise a second alert.
 
 ## Entities and updates
 
-A `DataUpdateCoordinator` polls on the configured interval. The sensors and the event entity are coordinator entities; the event entity triggers from the coordinator's list of "new this poll" campaigns, the bus event is fired from the same place.
+A `DataUpdateCoordinator` polls on the configured interval. The sensors and the event entity are coordinator entities; the event entity triggers from the coordinator's list of "new this poll" campaigns.
+
+The refresh during setup runs before the event entity exists, so the event entity also checks that list when it is added. The bus event `nhtsa_recalls_new_recall` is fired through `async_at_started`: right away while Home Assistant is running, or once startup has finished when the campaign was found during startup, so automations are already listening. If the entry is unloaded before Home Assistant starts, that pending bus event is dropped.
 
 ## Privacy
 

@@ -51,5 +51,6 @@ The same payload is fired on the event bus. Use it when you want a trigger that 
 
 - Never on the first poll after you add a vehicle: everything already published is remembered silently.
 - Once per campaign afterwards, even across restarts (the list is stored in Home Assistant's `.storage` folder).
+- Also for a campaign first found by the refresh during setup, such as one published while Home Assistant was stopped. The event entity triggers when it is added, and the bus event is fired once Home Assistant has started.
 - Not again if a campaign disappears and reappears.
 - If several campaigns appear in one poll, each gets its own event.

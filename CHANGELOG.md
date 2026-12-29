@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3
+
+- Announce a campaign that is first found by the refresh during setup, for example one published while Home Assistant was stopped or restarting.
+- Trigger the new recall event entity for that campaign when the entity is added.
+- Fire the `nhtsa_recalls_new_recall` bus event only once Home Assistant has started, so automations are listening.
+
 ## 0.1.2
 
 - Add manifest categories and connectivity.

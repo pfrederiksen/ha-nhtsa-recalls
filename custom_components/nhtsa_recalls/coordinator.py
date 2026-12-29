@@ -6,7 +6,8 @@ import logging
 from dataclasses import dataclass, field
 
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
+from homeassistant.helpers.start import async_at_started
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -113,8 +114,24 @@ class NhtsaRecallsCoordinator(DataUpdateCoordinator[RecallsData]):
                 await self._async_save()
 
         for recall in new_recalls:
-            self.hass.bus.async_fire(EVENT_NEW_RECALL, self._event_payload(recall))
+            self._async_fire_bus_event_when_started(recall)
         return RecallsData(recalls=recalls, new_recalls=new_recalls)
+
+    def _async_fire_bus_event_when_started(self, recall: Recall) -> None:
+        """Fire the bus event once automations are listening.
+
+        The first refresh runs while the config entry is being set up, which
+        during Home Assistant startup is before automations are loaded. Waiting
+        for the started state keeps that announcement from being lost. When
+        Home Assistant is already running the event fires right away.
+        """
+        event_data = self._event_payload(recall)
+
+        @callback
+        def _fire(_hass: HomeAssistant) -> None:
+            self.hass.bus.async_fire(EVENT_NEW_RECALL, event_data)
+
+        self.config_entry.async_on_unload(async_at_started(self.hass, _fire))
 
     def _event_payload(self, recall: Recall) -> dict[str, object]:
         return {

@@ -5,7 +5,8 @@ from __future__ import annotations
 from datetime import timedelta
 
 from homeassistant.config_entries import ConfigEntryState
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_HOMEASSISTANT_STARTED
+from homeassistant.core import CoreState, HomeAssistant
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant.common import async_fire_time_changed
@@ -154,3 +155,47 @@ async def test_removing_entry_deletes_store(hass, aioclient_mock, entry, items):
     await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
     assert await Store(hass, 1, f"nhtsa_recalls.{entry.entry_id}").async_load() is None
+
+
+async def test_bus_event_from_setup_waits_until_started(hass, aioclient_mock, entry, items):
+    """A campaign found by the setup refresh during startup is fired after start."""
+    aioclient_mock.get(API, json=payload(*items))
+    await _setup(hass, entry)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    # Home Assistant is starting again: automations are not listening yet.
+    hass.set_state(CoreState.starting)
+    fired = []
+    hass.bus.async_listen(EVENT_NEW_RECALL, fired.append)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(API, json=payload(*items, make_item("99V008000")))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert fired == []
+
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await hass.async_block_till_done()
+    assert [e.data["campaign_number"] for e in fired] == ["99V008000"]
+
+
+async def test_pending_bus_event_is_dropped_when_entry_unloads(
+    hass, aioclient_mock, entry, items
+):
+    aioclient_mock.get(API, json=payload(*items))
+    await _setup(hass, entry)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    hass.set_state(CoreState.starting)
+    fired = []
+    hass.bus.async_listen(EVENT_NEW_RECALL, fired.append)
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(API, json=payload(*items, make_item("99V009000")))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    hass.set_state(CoreState.running)
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STARTED)
+    await hass.async_block_till_done()
+    assert fired == []

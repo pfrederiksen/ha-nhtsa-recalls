@@ -129,3 +129,58 @@ async def test_diagnostics(hass, aioclient_mock, entry, items):
     assert diag["new_in_last_refresh"] == []
     assert diag["entry"]["data"] == {"make": "Rivian", "model": "R1S", "model_year": 2024}
     assert diag["last_update_success"] is True
+
+
+async def test_event_entity_announces_recall_found_during_setup(
+    hass, aioclient_mock, entry, items
+):
+    """A campaign first seen by the setup refresh reaches the event entity."""
+    aioclient_mock.get(API, json=payload(*items))
+    await _setup(hass, entry)
+    assert hass.states.get(EVENT).state == "unknown"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(API, json=payload(*items, make_item("99V008000", "02/02/2025")))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    state = hass.states.get(EVENT)
+    assert state.state != "unknown"
+    assert state.attributes["event_type"] == "new_recall"
+    assert state.attributes["campaign_number"] == "99V008000"
+
+    # The next poll with nothing new does not announce it again.
+    before = state.state
+    async_fire_time_changed(hass, dt_util.utcnow() + timedelta(hours=12, minutes=1))
+    await hass.async_block_till_done()
+    assert hass.states.get(EVENT).state == before
+
+
+async def test_event_entity_stays_quiet_on_fresh_install(hass, aioclient_mock, entry, items):
+    aioclient_mock.get(API, json=payload(*items))
+    await _setup(hass, entry)
+    assert hass.states.get(EVENT).state == "unknown"
+
+
+async def test_event_entity_does_not_repeat_setup_recall_on_update(
+    hass, aioclient_mock, entry, items
+):
+    """Re-processing the same coordinator data never announces a campaign twice."""
+    aioclient_mock.get(API, json=payload(*items))
+    await _setup(hass, entry)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+    aioclient_mock.clear_requests()
+    aioclient_mock.get(API, json=payload(*items, make_item("99V008000", "02/02/2025")))
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    entity = hass.data["entity_components"]["event"].get_entity(EVENT)
+    before = hass.states.get(EVENT).state
+    assert entity.coordinator.data.new_recalls
+
+    entity._handle_coordinator_update()
+    await hass.async_block_till_done()
+    assert hass.states.get(EVENT).state == before
+
+    entity.coordinator.data = None
+    entity._announce_new_recalls()
